@@ -1,0 +1,314 @@
+<!doctype html>
+<html lang="es" class="h-full">
+ <head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Pasaporte Andaluz</title>
+  <script src="https://cdn.tailwindcss.com/3.4.17"></script>
+  <script src="https://cdn.jsdelivr.net/npm/lucide@0.263.0/dist/umd/lucide.min.js"></script>
+  <script src="/_sdk/element_sdk.js"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@700;900&amp;family=Source+Sans+3:wght@400;600;700&amp;family=Courier+Prime:wght@700&amp;display=swap" rel="stylesheet">
+  <style>
+    html, body { height: 100%; margin: 0; }
+    .font-display { font-family: 'Playfair Display', serif; }
+    .font-body { font-family: 'Source Sans 3', sans-serif; }
+    .font-mono { font-family: 'Courier Prime', monospace; }
+
+    .passport-bg {
+      background: linear-gradient(135deg, #1a5e2a 0%, #0d3518 40%, #1a5e2a 60%, #0d3518 100%);
+    }
+
+    .passport-inner {
+      background: linear-gradient(180deg, #fefcf3 0%, #f5f0e0 100%);
+    }
+
+    .stamp-overlay {
+      position: absolute;
+      border: 3px solid rgba(180, 40, 40, 0.25);
+      border-radius: 50%;
+      width: 90px;
+      height: 90px;
+      transform: rotate(-15deg);
+      pointer-events: none;
+    }
+
+    .watermark {
+      position: absolute;
+      font-size: 120px;
+      color: rgba(0,0,0,0.02);
+      font-family: 'Playfair Display', serif;
+      font-weight: 900;
+      pointer-events: none;
+      transform: rotate(-30deg);
+    }
+
+    .photo-placeholder {
+      background: repeating-linear-gradient(45deg, #e8e0cc, #e8e0cc 2px, #f0e8d4 2px, #f0e8d4 8px);
+    }
+
+    .gold-line {
+      background: linear-gradient(90deg, transparent, #c9a84c, #e8cc6a, #c9a84c, transparent);
+      height: 2px;
+    }
+
+    .field-underline {
+      border-bottom: 1.5px dashed #8a7e6a;
+    }
+
+    @keyframes stampIn {
+      0% { transform: rotate(-15deg) scale(3); opacity: 0; }
+      70% { transform: rotate(-15deg) scale(0.95); opacity: 0.8; }
+      100% { transform: rotate(-15deg) scale(1); opacity: 1; }
+    }
+
+    .stamp-anim { animation: stampIn 0.5s ease-out forwards; }
+
+    @keyframes slideUp {
+      from { opacity: 0; transform: translateY(30px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    .slide-up { animation: slideUp 0.6s ease-out forwards; }
+
+    .seal-svg { filter: drop-shadow(0 1px 2px rgba(0,0,0,0.1)); }
+
+    input[type="text"], input[type="number"], input[type="date"], select {
+      background: transparent;
+      border: none;
+      border-bottom: 1.5px solid #8a7e6a;
+      outline: none;
+      font-family: 'Courier Prime', monospace;
+      font-size: 14px;
+      color: #2d2518;
+      padding: 4px 2px;
+      width: 100%;
+      transition: border-color 0.2s;
+    }
+    input:focus, select:focus {
+      border-bottom-color: #1a5e2a;
+    }
+    select { cursor: pointer; }
+  </style>
+  <style>body { box-sizing: border-box; }</style>
+  <script src="/_sdk/data_sdk.js" type="text/javascript"></script>
+ </head>
+ <body class="h-full w-full overflow-auto" style="background: linear-gradient(135deg, #f7f3ea 0%, #e8dfc9 100%);">
+  <div id="app" class="h-full w-full flex flex-col items-center justify-center p-4 slide-up"><!-- FORM VIEW -->
+   <div id="formView" class="w-full max-w-md"><!-- Passport Cover -->
+    <div class="passport-bg rounded-xl shadow-2xl p-6 text-center mb-6 relative overflow-hidden">
+     <div style="position:absolute;inset:0;border:2px solid rgba(201,168,76,0.3);border-radius:12px;margin:8px;pointer-events:none;"></div><!-- Andalusia Shield SVG -->
+     <svg class="seal-svg mx-auto mb-3" width="64" height="64" viewbox="0 0 64 64"><circle cx="32" cy="32" r="30" fill="none" stroke="#c9a84c" stroke-width="2" /> <circle cx="32" cy="32" r="26" fill="none" stroke="#c9a84c" stroke-width="1" /> <text x="32" y="28" text-anchor="middle" fill="#c9a84c" font-size="10" font-family="Playfair Display" font-weight="700">
+       JUNTA DE
+      </text> <text x="32" y="40" text-anchor="middle" fill="#c9a84c" font-size="10" font-family="Playfair Display" font-weight="700">
+       ANDALUCÍA
+      </text> <text x="32" y="52" text-anchor="middle" fill="#e8cc6a" font-size="16">
+       🏛️
+      </text>
+     </svg>
+     <h1 id="mainTitle" class="font-display text-2xl text-yellow-200 tracking-widest uppercase mb-1">Pasaporte Andaluz</h1>
+     <div class="gold-line w-3/4 mx-auto my-2"></div>
+     <p class="text-green-200 font-body text-xs tracking-wider uppercase opacity-80">Comunidad Autónoma de Andalucía</p>
+    </div><!-- Form Card -->
+    <div class="passport-inner rounded-xl shadow-xl p-6 relative overflow-hidden">
+     <div class="watermark" style="top:-20px;left:-30px;">
+      A
+     </div>
+     <p class="font-display text-green-900 text-sm tracking-wider uppercase mb-5 text-center">Completa tu pasaporte</p>
+     <form id="passportForm" class="space-y-4">
+      <div><label for="nombre" class="font-body text-xs text-stone-500 uppercase tracking-wider">Nombre</label> <input type="text" id="nombre" placeholder="Ej: Antonio" required>
+      </div>
+      <div><label for="apellidos" class="font-body text-xs text-stone-500 uppercase tracking-wider">Apellidos</label> <input type="text" id="apellidos" placeholder="Ej: García López" required>
+      </div>
+      <div class="grid grid-cols-2 gap-4">
+       <div><label for="edad" class="font-body text-xs text-stone-500 uppercase tracking-wider">Edad</label> <input type="number" id="edad" min="1" max="120" placeholder="25" required>
+       </div>
+       <div><label for="sexo" class="font-body text-xs text-stone-500 uppercase tracking-wider">Sexo</label> <select id="sexo" required> <option value="" disabled selected>Seleccionar</option> <option value="M">Masculino</option> <option value="F">Femenino</option> <option value="X">Otro</option> </select>
+       </div>
+      </div>
+      <div><label for="nacimiento" class="font-body text-xs text-stone-500 uppercase tracking-wider">Fecha de Nacimiento</label> <input type="date" id="nacimiento" required>
+      </div><!-- Photo -->
+      <div><label class="font-body text-xs text-stone-500 uppercase tracking-wider">Foto</label>
+       <div id="photoArea" class="mt-2 w-28 h-36 rounded border-2 border-dashed border-stone-400 flex flex-col items-center justify-center cursor-pointer hover:border-green-700 transition-colors photo-placeholder relative overflow-hidden" onclick="document.getElementById('photoInput').click()">
+        <div id="photoPlaceholder" class="text-center"><i data-lucide="camera" style="width:28px;height:28px;color:#8a7e6a;" class="mx-auto"></i> <span class="text-xs text-stone-500 mt-1 block font-body">Subir foto</span>
+        </div><img id="photoPreview" class="absolute inset-0 w-full h-full object-cover hidden" alt="Tu foto">
+       </div><input type="file" id="photoInput" accept="image/*" class="hidden" aria-label="Subir foto de pasaporte">
+      </div><button type="submit" class="w-full mt-4 py-3 rounded-lg font-display text-sm tracking-widest uppercase text-yellow-100 passport-bg hover:brightness-110 transition-all shadow-lg"> <i data-lucide="stamp" style="width:16px;height:16px;display:inline-block;vertical-align:middle;margin-right:6px;"></i> Generar Pasaporte </button>
+     </form>
+    </div>
+   </div><!-- PASSPORT RESULT VIEW -->
+   <div id="resultView" class="w-full max-w-lg hidden">
+    <div class="passport-inner rounded-xl shadow-2xl overflow-hidden relative" id="passportCard"><!-- Header -->
+     <div class="passport-bg px-6 py-4 text-center relative">
+      <div style="position:absolute;inset:0;border:1px solid rgba(201,168,76,0.25);margin:6px;pointer-events:none;"></div>
+      <p class="text-green-200 font-body text-xs tracking-widest uppercase opacity-70">Comunidad Autónoma de Andalucía</p>
+      <h2 id="resultTitle" class="font-display text-xl text-yellow-200 tracking-widest uppercase">Pasaporte Andaluz</h2>
+      <div class="gold-line w-1/2 mx-auto mt-2"></div>
+     </div><!-- Body -->
+     <div class="p-6 relative">
+      <div class="watermark" style="top:10px;right:-60px;font-size:80px;">
+       A
+      </div>
+      <div class="flex gap-5"><!-- Photo -->
+       <div class="flex-shrink-0">
+        <div id="resultPhoto" class="w-28 h-36 rounded border-2 border-stone-300 bg-stone-100 overflow-hidden flex items-center justify-center"><i data-lucide="user" style="width:40px;height:40px;color:#bbb;"></i>
+        </div>
+       </div><!-- Info -->
+       <div class="flex-1 space-y-3 font-body text-sm">
+        <div><span class="text-xs text-stone-400 uppercase tracking-wider block">Nombre / Name</span> <span id="rNombre" class="font-mono text-stone-800 font-bold text-base"></span>
+        </div>
+        <div><span class="text-xs text-stone-400 uppercase tracking-wider block">Apellidos / Surname</span> <span id="rApellidos" class="font-mono text-stone-800 font-bold text-base"></span>
+        </div>
+        <div class="grid grid-cols-3 gap-2">
+         <div><span class="text-xs text-stone-400 uppercase tracking-wider block">Edad</span> <span id="rEdad" class="font-mono text-stone-800"></span>
+         </div>
+         <div><span class="text-xs text-stone-400 uppercase tracking-wider block">Sexo</span> <span id="rSexo" class="font-mono text-stone-800"></span>
+         </div>
+         <div><span class="text-xs text-stone-400 uppercase tracking-wider block">Nac.</span> <span id="rNacimiento" class="font-mono text-stone-800 text-xs"></span>
+         </div>
+        </div>
+       </div>
+      </div><!-- Stamp -->
+      <div class="stamp-overlay stamp-anim" style="bottom:15px;right:20px;display:none;" id="stamp">
+       <svg viewbox="0 0 90 90" width="90" height="90"><circle cx="45" cy="45" r="40" fill="none" stroke="rgba(180,40,40,0.35)" stroke-width="2" /> <circle cx="45" cy="45" r="34" fill="none" stroke="rgba(180,40,40,0.2)" stroke-width="1" /> <text x="45" y="38" text-anchor="middle" fill="rgba(180,40,40,0.4)" font-size="8" font-family="Courier Prime" font-weight="700">
+         APROBADO
+        </text> <text x="45" y="50" text-anchor="middle" fill="rgba(180,40,40,0.35)" font-size="6" font-family="Courier Prime">
+         ANDALUCÍA
+        </text> <text x="45" y="62" text-anchor="middle" fill="rgba(180,40,40,0.3)" font-size="7" font-family="Courier Prime" id="stampDate"></text>
+       </svg>
+      </div><!-- MRZ-like code -->
+      <div class="mt-5 pt-3 border-t border-stone-200">
+       <p id="mrzLine" class="font-mono text-xs text-stone-400 tracking-wider break-all leading-relaxed"></p>
+      </div>
+     </div><!-- Footer -->
+     <div class="passport-bg px-6 py-2 flex justify-between items-center"><span class="text-green-200 font-mono text-xs opacity-60" id="passportNum"></span> <span class="text-green-200 font-body text-xs opacity-60">Válido en las 8 provincias</span>
+     </div>
+    </div><button id="backBtn" onclick="goBack()" class="mt-5 mx-auto block font-body text-sm text-stone-500 hover:text-green-800 transition-colors underline underline-offset-4"> <i data-lucide="arrow-left" style="width:14px;height:14px;display:inline-block;vertical-align:middle;margin-right:4px;"></i> Crear otro pasaporte </button>
+   </div>
+  </div>
+  <script>
+    let photoDataURL = null;
+
+    const defaultConfig = {
+      main_title: 'Pasaporte Andaluz',
+      background_color: '#0d3518',
+      surface_color: '#fefcf3',
+      text_color: '#2d2518',
+      accent_color: '#c9a84c',
+      action_color: '#1a5e2a',
+      font_family: 'Playfair Display',
+      font_size: 16
+    };
+
+    function applyConfig(config) {
+      const title = config.main_title || defaultConfig.main_title;
+      const el = document.getElementById('mainTitle');
+      if (el) el.textContent = title;
+      const rt = document.getElementById('resultTitle');
+      if (rt) rt.textContent = title;
+    }
+
+    if (window.elementSdk) {
+      window.elementSdk.init({
+        defaultConfig,
+        onConfigChange: async (config) => applyConfig(config),
+        mapToCapabilities: (config) => ({
+          recolorables: [
+            { get: () => config.background_color || defaultConfig.background_color, set: (v) => { config.background_color = v; window.elementSdk.setConfig({ background_color: v }); }},
+            { get: () => config.surface_color || defaultConfig.surface_color, set: (v) => { config.surface_color = v; window.elementSdk.setConfig({ surface_color: v }); }},
+            { get: () => config.text_color || defaultConfig.text_color, set: (v) => { config.text_color = v; window.elementSdk.setConfig({ text_color: v }); }},
+            { get: () => config.accent_color || defaultConfig.accent_color, set: (v) => { config.accent_color = v; window.elementSdk.setConfig({ accent_color: v }); }},
+            { get: () => config.action_color || defaultConfig.action_color, set: (v) => { config.action_color = v; window.elementSdk.setConfig({ action_color: v }); }}
+          ],
+          borderables: [],
+          fontEditable: {
+            get: () => config.font_family || defaultConfig.font_family,
+            set: (v) => { config.font_family = v; window.elementSdk.setConfig({ font_family: v }); }
+          },
+          fontSizeable: {
+            get: () => config.font_size || defaultConfig.font_size,
+            set: (v) => { config.font_size = v; window.elementSdk.setConfig({ font_size: v }); }
+          }
+        }),
+        mapToEditPanelValues: (config) => new Map([
+          ['main_title', config.main_title || defaultConfig.main_title]
+        ])
+      });
+    }
+
+    // Photo handling
+    document.getElementById('photoInput').addEventListener('change', function(e) {
+      const file = e.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = function(ev) {
+        photoDataURL = ev.target.result;
+        const preview = document.getElementById('photoPreview');
+        preview.src = photoDataURL;
+        preview.classList.remove('hidden');
+        document.getElementById('photoPlaceholder').classList.add('hidden');
+      };
+      reader.readAsDataURL(file);
+    });
+
+    // Form submit
+    document.getElementById('passportForm').addEventListener('submit', function(e) {
+      e.preventDefault();
+
+      const nombre = document.getElementById('nombre').value.trim().toUpperCase();
+      const apellidos = document.getElementById('apellidos').value.trim().toUpperCase();
+      const edad = document.getElementById('edad').value;
+      const sexo = document.getElementById('sexo').value;
+      const nacimiento = document.getElementById('nacimiento').value;
+
+      // Fill result
+      document.getElementById('rNombre').textContent = nombre;
+      document.getElementById('rApellidos').textContent = apellidos;
+      document.getElementById('rEdad').textContent = edad;
+      document.getElementById('rSexo').textContent = sexo;
+
+      if (nacimiento) {
+        const d = new Date(nacimiento);
+        document.getElementById('rNacimiento').textContent = d.toLocaleDateString('es-ES');
+      }
+
+      // Photo
+      const photoContainer = document.getElementById('resultPhoto');
+      if (photoDataURL) {
+        photoContainer.innerHTML = `<img src="${photoDataURL}" class="w-full h-full object-cover" alt="Foto de pasaporte">`;
+      }
+
+      // MRZ line
+      const pad = (s, len) => (s + '<'.repeat(len)).slice(0, len);
+      const mrz = `P<AND<${pad(apellidos.replace(/ /g,'<'), 20)}<<${pad(nombre, 15)}<${sexo}<${nacimiento.replace(/-/g,'')}<AND`;
+      document.getElementById('mrzLine').textContent = mrz;
+
+      // Passport number
+      const num = 'AND-' + Math.random().toString(36).substring(2, 8).toUpperCase();
+      document.getElementById('passportNum').textContent = 'Nº ' + num;
+
+      // Stamp date
+      document.getElementById('stampDate').textContent = new Date().toLocaleDateString('es-ES');
+
+      // Show
+      document.getElementById('formView').classList.add('hidden');
+      const rv = document.getElementById('resultView');
+      rv.classList.remove('hidden');
+      rv.classList.add('slide-up');
+
+      setTimeout(() => {
+        document.getElementById('stamp').style.display = 'block';
+      }, 400);
+
+      lucide.createIcons();
+    });
+
+    function goBack() {
+      document.getElementById('resultView').classList.add('hidden');
+      document.getElementById('resultView').classList.remove('slide-up');
+      document.getElementById('formView').classList.remove('hidden');
+      document.getElementById('stamp').style.display = 'none';
+    }
+
+    lucide.createIcons();
+  </script>
+ <script>(function(){function c(){var b=a.contentDocument||a.contentWindow.document;if(b){var d=b.createElement('script');d.innerHTML="window.__CF$cv$params={r:'9e977b9eb68bc69e',t:'MTc3NTcxNjQzMy4wMDAwMDA='};var a=document.createElement('script');a.nonce='';a.src='/cdn-cgi/challenge-platform/scripts/jsd/main.js';document.getElementsByTagName('head')[0].appendChild(a);";b.getElementsByTagName('head')[0].appendChild(d)}}if(document.body){var a=document.createElement('iframe');a.height=1;a.width=1;a.style.position='absolute';a.style.top=0;a.style.left=0;a.style.border='none';a.style.visibility='hidden';document.body.appendChild(a);if('loading'!==document.readyState)c();else if(window.addEventListener)document.addEventListener('DOMContentLoaded',c);else{var e=document.onreadystatechange||function(){};document.onreadystatechange=function(b){e(b);'loading'!==document.readyState&&(document.onreadystatechange=e,c())}}}})();</script></body>
+</html>
